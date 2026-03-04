@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🩺 Health Prediction</h1>
+            <p>Enter your details to analyze potential health risks.</p>
+        </header>
+
+        <!-- Main Form -->
+        <div class="card">
+            <form id="predictionForm">
+                <div class="grid-container">
+
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" required placeholder="Ex: 30" min="1" max="120">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="gender" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Male</option>
+                            <option value="0">Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Blood Pressure (mmHg)</label>
+                        <input type="number" id="bp" required placeholder="Ex: 120" min="50" max="250">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sugar Level (mg/dL)</label>
+                        <input type="number" id="sugar" required placeholder="Ex: 90" min="50" max="500">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cholesterol (mg/dL)</label>
+                        <input type="number" id="chol" required placeholder="Ex: 180" min="100" max="400">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" id="weight" required placeholder="Ex: 70" min="20" max="200">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Height (cm)</label>
+                        <input type="number" id="height" required placeholder="Ex: 170" min="50" max="250">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Smoking</label>
+                        <select id="smoking" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Family History</label>
+                        <select id="history" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Symptoms Section -->
+                <div class="symptoms-section">
+                    <label style="display:block; margin-top:20px; font-size:1.1em;">Symptoms (Select all that
+                        apply)</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-label"><input type="checkbox" id="sym_fatigue"> Fatigue</label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_blurry"> Blurry Vision</label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_breath"> Shortness of
+                            Breath</label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_pain"> Chest Pain</label>
+                    </div>
+                </div>
+
+                <button type="submit" id="predictBtn">Predict Health Risk</button>
+            </form>
+        </div>
+
+        <!-- Result Section (Hidden initially) -->
+        <div id="resultSection" class="result-container"
+            style="display: none; flex-wrap: wrap; justify-content: center;">
+
+            <!-- Cards will be generated dynamically or we can hardcode them. 
+                 Since we have 5, let's use a loop in JS or just hardcode IDs. -->
+
+            <div class="result-card" id="diabetesCard">
+                <h3>🍬 Diabetes</h3>
+                <div class="risk-badge" id="diabetesRiskBadge">Low</div>
+                <p>Prob: <span id="diabetesProb">0</span>%</p>
+                <p class="recommendation" id="diabetesMsg"></p>
+            </div>
+
+            <div class="result-card" id="heartCard">
+                <h3>❤️ Heart</h3>
+                <div class="risk-badge" id="heartRiskBadge">Low</div>
+                <p>Prob: <span id="heartProb">0</span>%</p>
+                <p class="recommendation" id="heartMsg"></p>
+            </div>
+
+            <div class="result-card" id="hypertensionCard">
+                <h3>🩸 Hypertension</h3>
+                <div class="risk-badge" id="hypertensionRiskBadge">Low</div>
+                <p>Prob: <span id="hypertensionProb">0</span>%</p>
+                <p class="recommendation" id="hypertensionMsg"></p>
+            </div>
+
+            <div class="result-card" id="strokeCard">
+                <h3>🧠 Stroke</h3>
+                <div class="risk-badge" id="strokeRiskBadge">Low</div>
+                <p>Prob: <span id="strokeProb">0</span>%</p>
+                <p class="recommendation" id="strokeMsg"></p>
+            </div>
+
+            <div class="result-card" id="obesityCard">
+                <h3>⚖️ Obesity</h3>
+                <div class="risk-badge" id="obesityRiskBadge">Low</div>
+                <p>Prob: <span id="obesityProb">0</span>%</p>
+                <p class="recommendation" id="obesityMsg"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('predictBtn');
+            btn.innerText = "Analyzing...";
+            btn.disabled = true;
+
+            const data = {
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                bp: document.getElementById('bp').value,
+                sugar: document.getElementById('sugar').value,
+                chol: document.getElementById('chol').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                smoking: document.getElementById('smoking').value,
+                history: document.getElementById('history').value,
+                // Symptoms
+                symptom_fatigue: document.getElementById('sym_fatigue').checked ? 1 : 0,
+                symptom_blurry: document.getElementById('sym_blurry').checked ? 1 : 0,
+                symptom_breath: document.getElementById('sym_breath').checked ? 1 : 0,
+                symptom_pain: document.getElementById('sym_pain').checked ? 1 : 0,
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Show Results
+                    document.getElementById('resultSection').style.display = 'flex';
+
+                    // Update Cards
+                    const keys = ['diabetes', 'heart', 'hypertension', 'stroke', 'obesity'];
+                    keys.forEach(key => updateCard(key, result[key]));
+
+                    // Scroll to results
+                    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Error: ' + result.error);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to connect to server.');
+            } finally {
+                btn.innerText = "Predict Health Risk";
+                btn.disabled = false;
+            }
+        });
+
+        function updateCard(type, data) {
+            const riskBadge = document.getElementById(type + 'RiskBadge');
+            const probSpan = document.getElementById(type + 'Prob');
+            const msgP = document.getElementById(type + 'Msg');
+
+            riskBadge.innerText = data.risk;
+            riskBadge.className = 'risk-badge ' + data.risk.toLowerCase();
+            probSpan.innerText = data.probability;
+            msgP.innerText = data.message;
+        }
+    </script>
+
+</body>
+
+</html>
